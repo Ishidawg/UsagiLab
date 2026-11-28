@@ -1,27 +1,37 @@
+-- Global
+Game_over = false
+Speed = 128
+Center_x = usagi.GAME_W / 2
+Center_y = usagi.GAME_H / 2
+Spawn_safe_dist = 96
+
 -- Tables
 Enemies = {}
 
 Golden_enemy = {
   sprite = { 17, 18, 19, 20 },
-  x = usagi.GAME_W - 32,
-  y = (usagi.GAME_H / 2) - 16,
+  x = 0,
+  y = 0,
   dir_x = 1,
   dir_y = 1,
-  speed = 20
+  speed = 0,
+  type = "golden_enemy"
 }
 
 White_enemy = {
   sprite = { 13, 14, 15, 16 },
-  x = usagi.GAME_W - 32,
-  y = (usagi.GAME_H / 2) - 16,
+  x = 0,
+  y = 0,
   dir_x = 1,
-  dir_y = 1
+  dir_y = 1,
+  speed = 0,
+  type = "white_enemy"
 }
 
 Player = {
   sprite = { 21, 22, 23, 24 },
-  x = (usagi.GAME_W / 2) - 16,
-  y = (usagi.GAME_H / 2) - 16,
+  x = Center_x - 16,
+  y = Center_y - 16,
   dir_x = 0,
   dir_y = 0
 }
@@ -29,36 +39,10 @@ Player = {
 Sprite = {
   timer = 0,
   delay = 0.5,
-  sprites = { Player.sprite, Golden_enemy.sprite },
+  sprites = { Player.sprite, Golden_enemy.sprite, White_enemy.sprite },
   current = 1,
-  index = { player = 1, golden_enemy = 2 }
+  index = { player = 1, golden_enemy = 2, white_enemy = 3 }
 }
-
--- Global
-Game_over = false
-Speed = 128
-
--- Add Enemies
-function Copy_table(original)
-  local copy = {}
-
-  for k, v in pairs(original) do
-    copy[k] = v
-  end
-
-  return copy
-end
-
-local enemy1 = Copy_table(Golden_enemy)
-local enemy2 = Copy_table(Golden_enemy)
-
-
-table.insert(Enemies, enemy1)
-table.insert(Enemies, enemy2)
-Enemies[1].x = 100
-Enemies[2].speed = 100
-print(Enemies[1].speed)
-print(Enemies[2].speed)
 
 function _init()
   -- Live reload preserves globals across saved edits but resets locals.
@@ -70,7 +54,6 @@ end
 function _update(dt)
   if not Game_over then
     Player_movement(dt)
-    -- Enemy_update(dt, Golden_enemy, 200)
     Enemies_update(dt, Enemies)
   end
 
@@ -89,7 +72,9 @@ function _draw(dt)
 
     for i = 1, #Enemies do
       local enemy = Enemies[i]
-      Draw_animated_sprites(dt, Sprite, Sprite.index.golden_enemy, enemy.x, enemy.y)
+
+      local sprite_index = Sprite.index[enemy.type]
+      Draw_animated_sprites(dt, Sprite, sprite_index, enemy.x, enemy.y)
     end
 
 
@@ -98,14 +83,53 @@ function _draw(dt)
   end
 
   if Game_over then
-    gfx.text("GAME OVER", (usagi.GAME_W / 2) - 24, (usagi.GAME_H / 2) - 32, gfx.COLOR_RED)
+    gfx.text("GAME OVER", Center_x - 24, Center_y - 32, gfx.COLOR_RED)
     gfx.text(
       "Press " .. input.mapping_for(input.BTN1) .. " to restart",
-      (usagi.GAME_W / 2) - 48, (usagi.GAME_H / 2) - 16,
+      Center_x - 48, Center_y - 16,
       gfx.COLOR_RED
     )
   end
 end
+
+function Copy_table(original)
+  local copy = {}
+
+  for k, v in pairs(original) do
+    copy[k] = v
+  end
+
+  return copy
+end
+
+function Add_enemies(main_table, enemy_table, speed)
+  local enemy = Copy_table(enemy_table)
+  local dx, dy, distance
+  enemy.speed = speed
+
+  repeat
+    enemy.x = math.random(0, usagi.GAME_W - 32)
+    enemy.y = math.random(0, usagi.GAME_H - 32)
+    dx = enemy.x - Center_x
+    dy = enemy.y - Center_y
+    distance = dx * dx + dy * dy
+  until distance > Spawn_safe_dist * Spawn_safe_dist
+
+
+  print("DX: ", dx)
+  print("DY: ", dy)
+  print("Distance: ", distance)
+
+  table.insert(main_table, enemy)
+end
+
+-- Add_enemies(Enemies, Golden_enemy, 100, 100, 100)
+-- Add_enemies(Enemies, Golden_enemy, 120, 120, 100)
+-- Add_enemies(Enemies, White_enemy, 140, 140, 100)
+
+Add_enemies(Enemies, Golden_enemy, 100)
+Add_enemies(Enemies, Golden_enemy, 120)
+Add_enemies(Enemies, White_enemy, 140)
 
 function Draw_animated_sprites(dt, sprite_table, index, spr_x, spr_y)
   sprite_table.timer -= dt
@@ -148,16 +172,16 @@ function Enemies_update(dt, enemy_table)
 
     -- Hit detection screen border
     if enemy.y >= usagi.GAME_H - 32 then
-      enemy.dir_y = enemy.dir_y - 1
+      enemy.dir_y = -1
     end
     if enemy.x >= usagi.GAME_W - 32 then
-      enemy.dir_x = enemy.dir_x - 1
+      enemy.dir_x = -1
     end
     if enemy.y <= 0 then
-      enemy.dir_y = enemy.dir_y + 1
+      enemy.dir_y = 1
     end
     if enemy.x <= 0 then
-      enemy.dir_x = enemy.dir_x + 1
+      enemy.dir_x = 1
     end
 
     -- Moving it
@@ -244,8 +268,8 @@ function Player_movement(dt)
 end
 
 function Reset()
-  Player.x = (usagi.GAME_W / 2) - 16
-  Player.y = (usagi.GAME_H / 2) - 16
+  Player.x = Center_x - 16
+  Player.y = Center_y - 16
   Enemies = {}
   Game_over = false
 end
