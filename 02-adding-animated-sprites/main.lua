@@ -1,5 +1,7 @@
 -- Tables
-Enemies = {}
+Enemies = {
+  sprite = { 17, 18, 19, 20 }
+}
 Enemy_spawn_timer = 0
 Enemy_spawn_delay = 1 -- sec
 
@@ -14,8 +16,9 @@ Player = {
 Sprite = {
   timer = 0,
   delay = 0.5,
-  sprites = { Player.sprite },
-  current = 1
+  sprites = { Player.sprite, Enemies.sprite },
+  current = 1,
+  index = { player = 1, enemy = 2 }
 }
 
 -- Global
@@ -32,7 +35,7 @@ end
 function _update(dt)
   if not Game_over then
     Player_movement(dt)
-    EnemiesMachine(dt)
+    Enemies_machine(dt)
   end
 
   if Game_over and input.pressed(input.BTN1) then
@@ -41,15 +44,15 @@ function _update(dt)
 end
 
 function _draw(dt)
-  gfx.clear(gfx.COLOR_BLACK)
   Draw_background()
 
   if not Game_over then
-    Draw_animated_sprites(dt, Sprite, 1, Player.x, Player.y)
+    Draw_animated_sprites(dt, Sprite, Sprite.index.player, Player.x, Player.y)
 
+    -- Draw enemies
     for i = 1, #Enemies do
       local enemy = Enemies[i]
-      gfx.spr(3, enemy.x, enemy.y)
+      Draw_animated_sprites(dt, Sprite, Sprite.index.enemy, enemy.x, enemy.y)
     end
 
     gfx.text("Enemies: " .. #Enemies, 10, 10, gfx.COLOR_WHITE)
@@ -74,21 +77,21 @@ function Reset()
   Game_over = false
 end
 
-function Draw_animated_sprites(dt, sprite_table, indice, spr_x, spr_y)
+function Draw_animated_sprites(dt, sprite_table, index, spr_x, spr_y)
   sprite_table.timer -= dt
 
   if sprite_table.timer <= 0 then
-    if sprite_table.current < #sprite_table.sprites[indice] then
+    if sprite_table.current < #sprite_table.sprites[index] then
       sprite_table.current += 1
     end
 
-    if sprite_table.current == #sprite_table.sprites[indice] then
+    if sprite_table.current == #sprite_table.sprites[index] then
       sprite_table.current = 1
     end
     sprite_table.timer = sprite_table.delay
   end
 
-  gfx.spr(sprite_table.sprites[indice][sprite_table.current], spr_x, spr_y)
+  gfx.spr(sprite_table.sprites[index][sprite_table.current], spr_x, spr_y)
 end
 
 function Draw_background()
@@ -99,7 +102,7 @@ function Draw_background()
   end
 end
 
-function EnemiesMachine(dt)
+function Enemies_machine(dt)
   -- Adding an enemy
   Enemy_spawn_timer -= dt
   if Enemy_spawn_timer <= 0 then
@@ -183,6 +186,5 @@ end
 function Sleep(p)
   local sec = tonumber(os.clock() + p)
   while (os.clock() < sec) do
-
   end
 end
