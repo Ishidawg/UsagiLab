@@ -68,7 +68,6 @@ function _draw(dt)
 
   if not Game_over then
     Draw_animated_sprites(dt, Sprite, Sprite.index.player, Player.x, Player.y)
-    -- Draw_animated_sprites(dt, Sprite, Sprite.index.golden_enemy, Golden_enemy.x, Golden_enemy.y)
 
     for i = 1, #Enemies do
       local enemy = Enemies[i]
@@ -102,6 +101,7 @@ function Copy_table(original)
   return copy
 end
 
+-- ZekerRealDev
 function Add_enemies(main_table, enemy_table, speed)
   local enemy = Copy_table(enemy_table)
   local dx, dy, distance
@@ -115,17 +115,24 @@ function Add_enemies(main_table, enemy_table, speed)
     distance = dx * dx + dy * dy
   until distance > Spawn_safe_dist * Spawn_safe_dist
 
+  if enemy.x > (usagi.GAME_W / 2) then
+    enemy.dir_x = 1
+  else
+    enemy.dir_x = -1
+  end
 
-  print("DX: ", dx)
-  print("DY: ", dy)
-  print("Distance: ", distance)
+  -- enemy.scale = Random_float(50, 125)
+
+  -- print("Enemy X: " .. enemy.x)
+  -- print("Enemy Y: " .. enemy.y)
+  -- print("Enemy DirX: " .. enemy.dir_x)
+  -- print("Enemy DirY: " .. enemy.dir_y)
+  -- print("DX: " .. dx)
+  -- print("DY: " .. dy)
+  -- print("Distance total: " .. distance)
 
   table.insert(main_table, enemy)
 end
-
--- Add_enemies(Enemies, Golden_enemy, 100, 100, 100)
--- Add_enemies(Enemies, Golden_enemy, 120, 120, 100)
--- Add_enemies(Enemies, White_enemy, 140, 140, 100)
 
 Add_enemies(Enemies, Golden_enemy, 100)
 Add_enemies(Enemies, Golden_enemy, 120)
@@ -166,7 +173,6 @@ function Enemies_update(dt, enemy_table)
           { x = Player.x, y = Player.y, r = 8 }
         ) then
       effect.screen_shake(0.2, 1)
-      effect.slow_mo(1, 0.5)
       Game_over = true
     end
 
@@ -192,9 +198,23 @@ function Enemies_update(dt, enemy_table)
       enemy.x += enemy.speed * enemy.dir_x * dt
       enemy.y += enemy.speed * enemy.dir_y * dt
     end
+
+    -- Move towards player
+    if enemy.x < Player.x then
+      enemy.dir_x += Random_float(0, 80)
+    else
+      enemy.dir_x -= Random_float(0, 80)
+    end
+
+    if enemy.y < Player.y then
+      enemy.dir_y += Random_float(0, 40)
+    else
+      enemy.dir_y -= Random_float(0, 40)
+    end
   end
 end
 
+-- Legacy
 function Enemy_update(dt, enemy_table, enemy_speed)
   -- Hit detection player
   if util.circ_overlap(
@@ -272,4 +292,11 @@ function Reset()
   Player.y = Center_y - 16
   Enemies = {}
   Game_over = false
+  Add_enemies(Enemies, Golden_enemy, 100)
+  Add_enemies(Enemies, Golden_enemy, 120)
+  Add_enemies(Enemies, White_enemy, 140)
+end
+
+function Random_float(min, max)
+  return math.random(min, max) / 1000
 end
