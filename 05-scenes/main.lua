@@ -3,6 +3,7 @@ local scenes = {
   stage_one = require("scenes.stage_one"),
   stage_two = require("scenes.stage_two"),
   stage_three = require("scenes.stage_three"),
+  ending = require("scenes.ending")
 }
 
 function Switch_scenes(key)
@@ -92,7 +93,7 @@ function _init()
   -- Stash mutable game state in a capitalized global like `State` so it
   -- survives reloads; F5 calls _init again to reset.
   State = {}
-  Switch_scenes("stage_one")
+  Switch_scenes("main_menu")
   Fill_stars()
 end
 
@@ -119,23 +120,10 @@ end
 function _draw(dt)
   Draw_background()
 
-  -- Draw animated stars
-  -- for i = 16, usagi.GAME_W - 32, 80 do
-  --   for j = 16, usagi.GAME_H - 32, 80 do
-  --     table.insert(Stars,)
-  --
-  --     Draw_animated_sprites(Sprite, Sprite.index.stars, Stars.i, Stars.j)
-  --   end
-  -- end
-  -- for i, star in ipairs(Stars_position) do
-  --   -- print(star[i])
-  --   -- Draw_animated_sprites(Sprite, Sprite.index.stars, star.x, star.y)
-  -- end
+  -- Draw animated stars randomly
   for _, star in ipairs(Stars_position) do
-    -- print(Stars_position[i][2]) -- Y
     Draw_animated_sprites(Sprite, Sprite.index.stars, star.x, star.y)
   end
-
 
   scenes[State.current_scene].draw()
 end
@@ -165,7 +153,9 @@ function Scene_update()
   if Ship_parts == 1 then
     Switch_scenes("stage_two")
   elseif Ship_parts == 2 then
-    print("stage_three")
+    Switch_scenes("stage_three")
+  elseif Ship_parts == 3 then
+    Switch_scenes("ending")
   end
 end
 
@@ -309,7 +299,6 @@ function Item_update(dt, item_table, enemy_table)
         { x = item_table.x, y = item_table.y, r = 4 },
         { x = Player.x, y = Player.y, r = 8 }
       ) then
-    effect.screen_shake(0.2, 1)
     Ship_parts += 1
     Scene_update()
   end
@@ -395,6 +384,8 @@ function Reset()
   Enemies = {}
   Game_over = false
   Ship_parts = 0
+  Item.x = Center_x
+  Item.y = Center_y - 100
   Switch_scenes("stage_one")
 end
 
