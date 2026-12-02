@@ -59,11 +59,21 @@ Item = {
 }
 
 Sprite = {
-  timer = 0,
+  timer = {},
   delay = 0.5,
-  sprites = { Player.sprite, Golden_enemy.sprite, White_enemy.sprite, Item.sprite },
-  current = 1,
-  index = { player = 1, golden_enemy = 2, white_enemy = 3, item = 4 }
+  sprites = {
+    Player.sprite,
+    Golden_enemy.sprite,
+    White_enemy.sprite,
+    Item.sprite
+  },
+  current = {},
+  index = {
+    player = 1,
+    golden_enemy = 2,
+    white_enemy = 3,
+    item = 4
+  }
 }
 
 function _init()
@@ -88,11 +98,14 @@ function _update(dt)
     end
   end
   scenes[State.current_scene].update(dt)
+  Update_animated_sprites(dt, Sprite, Sprite.index.player)
+  Update_animated_sprites(dt, Sprite, Sprite.index.golden_enemy)
+  Update_animated_sprites(dt, Sprite, Sprite.index.white_enemy)
 end
 
 function _draw(dt)
   Draw_background()
-  scenes[State.current_scene].draw(dt)
+  scenes[State.current_scene].draw()
 end
 
 function Copy_table(original)
@@ -146,21 +159,27 @@ function Add_static_enemies(main_table, enemy_table, x, y)
   table.insert(main_table, enemy)
 end
 
-function Draw_animated_sprites(dt, sprite_table, index, spr_x, spr_y)
-  sprite_table.timer -= dt
+function Draw_animated_sprites(sprite_table, index, spr_x, spr_y)
+  local current = sprite_table.current[index] or 1
 
-  if sprite_table.timer <= 0 then
-    if sprite_table.current < #sprite_table.sprites[index] then
-      sprite_table.current += 1
+  gfx.spr(sprite_table.sprites[index][current], spr_x, spr_y)
+end
+
+function Update_animated_sprites(dt, sprite_table, index)
+  local frames = sprite_table.sprites[index]
+
+  sprite_table.timer[index] = (sprite_table.timer[index] or 0) - dt
+
+  if sprite_table.timer[index] <= 0 then
+    local current = (sprite_table.current[index] or 1) + 1
+
+    if current > #frames then
+      current = 1
     end
 
-    if sprite_table.current == #sprite_table.sprites[index] then
-      sprite_table.current = 1
-    end
-    sprite_table.timer = sprite_table.delay
+    sprite_table.current[index] = current
+    sprite_table.timer[index] = sprite_table.delay
   end
-
-  gfx.spr(sprite_table.sprites[index][sprite_table.current], spr_x, spr_y)
 end
 
 function Draw_background()

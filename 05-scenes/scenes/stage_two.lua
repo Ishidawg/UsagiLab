@@ -31,16 +31,16 @@ function stage_two.update(dt)
   end
 end
 
-function stage_two.draw(dt)
+function stage_two.draw()
   if not Game_over then
-    Draw_animated_sprites(dt, Sprite, Sprite.index.player, Player.x, Player.y)
+    Draw_animated_sprites(Sprite, Sprite.index.player, Player.x, Player.y)
     gfx.spr(25, Item.x, Item.y)
 
     for i = 1, #Enemies do
       local enemy = Enemies[i]
 
       local sprite_index = Sprite.index[enemy.type]
-      Draw_animated_sprites(dt, Sprite, sprite_index, enemy.x, enemy.y)
+      Draw_animated_sprites(Sprite, sprite_index, enemy.x, enemy.y)
     end
   end
 
