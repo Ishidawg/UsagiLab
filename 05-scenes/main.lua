@@ -2,12 +2,15 @@ local scenes = {
   main_menu = require("scenes.main_menu"),
   stage_one = require("scenes.stage_one"),
   stage_two = require("scenes.stage_two"),
+  stage_three = require("scenes.stage_three"),
 }
 
 function Switch_scenes(key)
   local new_scene = scenes[key]
   assert(new_scene, "Scene not found: " .. key)
   State.pending_scene = key
+
+  effect.slow_mo(1, 0.5)
 end
 
 -- Global
@@ -16,7 +19,7 @@ Speed = 128
 Center_x = usagi.GAME_W / 2
 Center_y = usagi.GAME_H / 2
 Spawn_safe_dist = 64
-Space_shit = 0
+Ship_parts = 0
 
 -- Tables
 Enemies = {}
@@ -49,30 +52,38 @@ Player = {
   dir_y = 0
 }
 
+Stars = {
+  sprite = { 5, 6, 7, 8, 9, 10, 11, 12 },
+}
+
+Stars_position = {}
+
 Item = {
   sprite = 2,
   x = Center_x,
   y = Center_y - 100,
   dir_x = 1,
   dir_y = 1,
-  speed = 200
+  speed = 250
 }
 
 Sprite = {
   timer = {},
-  delay = 0.5,
+  delay = 0.15,
   sprites = {
     Player.sprite,
     Golden_enemy.sprite,
     White_enemy.sprite,
-    Item.sprite
+    Item.sprite,
+    Stars.sprite
   },
   current = {},
   index = {
     player = 1,
     golden_enemy = 2,
     white_enemy = 3,
-    item = 4
+    item = 4,
+    stars = 5
   }
 }
 
@@ -82,6 +93,7 @@ function _init()
   -- survives reloads; F5 calls _init again to reset.
   State = {}
   Switch_scenes("stage_one")
+  Fill_stars()
 end
 
 function _update(dt)
@@ -101,11 +113,42 @@ function _update(dt)
   Update_animated_sprites(dt, Sprite, Sprite.index.player)
   Update_animated_sprites(dt, Sprite, Sprite.index.golden_enemy)
   Update_animated_sprites(dt, Sprite, Sprite.index.white_enemy)
+  Update_animated_sprites(dt, Sprite, Sprite.index.stars)
 end
 
 function _draw(dt)
   Draw_background()
+
+  -- Draw animated stars
+  -- for i = 16, usagi.GAME_W - 32, 80 do
+  --   for j = 16, usagi.GAME_H - 32, 80 do
+  --     table.insert(Stars,)
+  --
+  --     Draw_animated_sprites(Sprite, Sprite.index.stars, Stars.i, Stars.j)
+  --   end
+  -- end
+  -- for i, star in ipairs(Stars_position) do
+  --   -- print(star[i])
+  --   -- Draw_animated_sprites(Sprite, Sprite.index.stars, star.x, star.y)
+  -- end
+  for _, star in ipairs(Stars_position) do
+    -- print(Stars_position[i][2]) -- Y
+    Draw_animated_sprites(Sprite, Sprite.index.stars, star.x, star.y)
+  end
+
+
   scenes[State.current_scene].draw()
+end
+
+-- ZekerRealDev
+function Fill_stars()
+  for i = 1, 10, 1 do
+    local x = math.random(0, usagi.GAME_W)
+    local y = math.random(0, usagi.GAME_H)
+    table.insert(Stars_position, { x = x, y = y })
+  end
+
+  print(#Stars_position)
 end
 
 function Copy_table(original)
@@ -119,9 +162,9 @@ function Copy_table(original)
 end
 
 function Scene_update()
-  if Space_shit == 1 then
+  if Ship_parts == 1 then
     Switch_scenes("stage_two")
-  elseif Space_shit == 2 then
+  elseif Ship_parts == 2 then
     print("stage_three")
   end
 end
@@ -267,7 +310,7 @@ function Item_update(dt, item_table, enemy_table)
         { x = Player.x, y = Player.y, r = 8 }
       ) then
     effect.screen_shake(0.2, 1)
-    Space_shit += 1
+    Ship_parts += 1
     Scene_update()
   end
 
@@ -351,7 +394,7 @@ function Reset()
   Player.y = Center_y - 16
   Enemies = {}
   Game_over = false
-  Space_shit = 0
+  Ship_parts = 0
   Switch_scenes("stage_one")
 end
 

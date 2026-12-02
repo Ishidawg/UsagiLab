@@ -2,20 +2,23 @@ local stage_two = {}
 
 function stage_two.init()
   -- Add steady enemies: table, enemy, X, Y
-  Add_static_enemies(Enemies, White_enemy, 100, 16)
-  Add_static_enemies(Enemies, White_enemy, 100, 48)
-  Add_static_enemies(Enemies, White_enemy, 100, usagi.GAME_H - 48)
-  Add_static_enemies(Enemies, White_enemy, 100, usagi.GAME_H - 80)
+  Add_static_enemies(Enemies, White_enemy, 100, 32)
+  Add_static_enemies(Enemies, White_enemy, 100, 64)
+  Add_static_enemies(Enemies, White_enemy, 100, 96)
+  Add_static_enemies(Enemies, White_enemy, 100, usagi.GAME_H - 64)
+  Add_static_enemies(Enemies, White_enemy, 100, usagi.GAME_H - 96)
 
-  Add_static_enemies(Enemies, White_enemy, usagi.GAME_W - 100, 16)
-  Add_static_enemies(Enemies, White_enemy, usagi.GAME_W - 100, 48)
-  Add_static_enemies(Enemies, White_enemy, usagi.GAME_W - 100, usagi.GAME_H - 48)
-  Add_static_enemies(Enemies, White_enemy, usagi.GAME_W - 100, usagi.GAME_H - 80)
+  Add_static_enemies(Enemies, White_enemy, usagi.GAME_W - 100, 32)
+  Add_static_enemies(Enemies, White_enemy, usagi.GAME_W - 100, 64)
+  Add_static_enemies(Enemies, White_enemy, usagi.GAME_W - 100, 96)
+  Add_static_enemies(Enemies, White_enemy, usagi.GAME_W - 100, usagi.GAME_H - 64)
+  Add_static_enemies(Enemies, White_enemy, usagi.GAME_W - 100, usagi.GAME_H - 96)
 
   -- Add moving enemies: table, enemy, speed
-  Add_enemies(Enemies, Golden_enemy, 50)
-  Add_enemies(Enemies, Golden_enemy, 50)
-  Add_enemies(Enemies, Golden_enemy, 80)
+  Add_enemies(Enemies, Golden_enemy, 60)
+  Add_enemies(Enemies, Golden_enemy, 60)
+  Add_enemies(Enemies, Golden_enemy, 90)
+  Add_enemies(Enemies, Golden_enemy, 90)
 end
 
 function stage_two.update(dt)
@@ -52,6 +55,12 @@ function stage_two.draw()
       gfx.COLOR_RED
     )
   end
+end
+
+function stage_two.close()
+  Enemies = {}
+  Player.x = Center_x - 16
+  Player.y = Center_y - 16
 end
 
 return stage_two

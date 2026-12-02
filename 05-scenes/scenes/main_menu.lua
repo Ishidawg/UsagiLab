@@ -1,7 +1,6 @@
 local main_menu = {}
 
 function main_menu.init()
-  print("TROCOU DE CENA!")
   Add_enemies(Enemies, Golden_enemy, 100)
   Add_enemies(Enemies, Golden_enemy, 100)
   Add_enemies(Enemies, Golden_enemy, 120)

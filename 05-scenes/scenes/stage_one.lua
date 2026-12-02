@@ -56,6 +56,8 @@ end
 
 function stage_one.close()
   Enemies = {}
+  Player.x = Center_x - 16
+  Player.y = Center_y - 16
 end
 
 return stage_one
