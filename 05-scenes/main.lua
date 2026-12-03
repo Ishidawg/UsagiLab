@@ -159,6 +159,18 @@ function Scene_update()
   end
 end
 
+local function Spawn_free_position(x, y, enemy_table)
+  for _, enemy in ipairs(enemy_table) do
+    if util.circ_overlap(
+          { x = x, y = y, r = 32 },
+          { x = enemy.x, y = enemy.y, r = 32 }
+        ) then
+      return false
+    end
+  end
+  return true
+end
+
 -- ZekerRealDev
 -- TODO: scale enemies
 -- NEED TO ADD MOVING ENEMIES AFTER STATIC ENEMIES
@@ -173,7 +185,7 @@ function Add_enemies(main_table, enemy_table, speed)
     dx = enemy.x - Center_x
     dy = enemy.y - Center_y
     distance = dx * dx + dy * dy
-  until distance > Spawn_safe_dist * Spawn_safe_dist
+  until distance > Spawn_safe_dist ^ 2 and Spawn_free_position(enemy.x, enemy.y, enemy_table)
 
   if enemy.x > (usagi.GAME_W / 2) then
     enemy.dir_x = 1
@@ -347,23 +359,24 @@ function Player_movement(dt)
   -- Set the movement direction
   -- -1 = top and left
   -- 1  = down and right
+  -- The grid is 32x32 but the player is actually 24x28
   if input.held(input.UP) then
-    if Player.y >= 0 then
+    if Player.y >= -2 then
       Player.dir_y = Player.dir_y - 1
     end
   end
   if input.held(input.LEFT) then
-    if Player.x >= 0 then
+    if Player.x >= -8 then
       Player.dir_x = Player.dir_x - 1
     end
   end
   if input.held(input.DOWN) then
-    if Player.y <= usagi.GAME_H - 32 then
+    if Player.y <= usagi.GAME_H - 28 then
       Player.dir_y = Player.dir_y + 1
     end
   end
   if input.held(input.RIGHT) then
-    if Player.x <= usagi.GAME_W - 32 then
+    if Player.x <= usagi.GAME_W - 24 then
       Player.dir_x = Player.dir_x + 1
     end
   end
